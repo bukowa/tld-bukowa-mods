@@ -175,12 +175,18 @@ so the player's reach is checked with our own raycasts (`mods/ChaosLoot/src/Spac
 - **The game saves the new layout itself.** Movable furniture is a `DecorationItem` with a `Placeable`
   (guid, position, rotation, scale, active), kept by `TLD.Placement.PlaceableManager`
   (`SerializeScenePlacements`). Plain transform changes and `SetActive(false)` are enough: after leaving
-  and coming back 159 of 162 pieces were exactly as left, 2 elsewhere, 1 wrongly shown or hidden (not
-  explained yet). Saving to disk and loading again was not tested.
+  and coming back, and after saving to disk and restarting the game, everything is where it was left.
+  Exception in the game itself: `OBJ_PictureFrameH2_Prefab` in FarmHouseA is set to height 0.44 on every load.
+- **Room culling**: `BoxSectorManager` disables the renderers of rooms the player cannot see. A disabled
+  renderer does not mean the piece is unused. A `DecorationItem` belongs to the room its middle is in
+  (`MaybeAddDecorationIntoSystem`, `DecorationItem.ReassignBoxSectors`), so a moved piece can vanish.
+- The player's `CharacterController`: radius 0.3 m, height 1.77 m, step 0.05 m, skin 0.08 m.
+- **First visit to a scene**: `SaveGameSystem.m_DidSceneRestore` is false after loading when the save has no
+  data for the scene (`SlotData.m_Dict` has no key with the scene's name).
 - `DecorationItem.DecorationParent/DecorationChildren` say what stands on what.
 - Refurnishing a house (take out, then place biggest first, the same side to a new wall): 27-48 pieces per
-  house, 158 of 162 found room, under 0.1 s. Walkable floor spots dropped by 2-12%; whether every door and
-  room stays reachable was not tested.
+  house, 158 of 162 found room, under 0.1 s. Walkable floor spots dropped by 2-12%; doors and rooms stay
+  reachable (`furnish.feature`).
 
 ## Containers: search time
 
@@ -211,4 +217,3 @@ so the player's reach is checked with our own raycasts (`mods/ChaosLoot/src/Spac
 
 - `PopulateWithScriptedGear` and the `GameModeFilter` filter.
 - `RandomTableData<T>.DrawRandomPrefab(s)`: weights and filtering.
-- How to detect the "first visit to a scene" (see `OnLoadSceneData` in TrespasserMod).

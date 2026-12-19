@@ -9,7 +9,8 @@ namespace ChaosLoot
         public const int SurfaceMask = 0x180c1b41;
         public const float MinFlatness = 0.97f;
 
-        private const float BodyRadius = 0.22f;
+        // The player's CharacterController has a radius of 0.3 m (measured in the game).
+        private const float BodyRadius = 0.32f;
         private const float BodyHeight = 1.5f;
         private const float StepOver = 0.1f;
         private static readonly float[] StandDistances = { 0.5f, 0.9f };

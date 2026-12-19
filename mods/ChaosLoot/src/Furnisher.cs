@@ -16,8 +16,9 @@ namespace ChaosLoot
         private const float WallDistance = 0.35f;
         private static readonly Vector3 Aside = Vector3.up * 200f;
 
-        // Connected to pipes, chimneys or the wall.
-        private static readonly string[] Fixed = { "Stove", "Sink", "Bath", "Toilet", "Shower", "Fireplace", "Radiator", "Furnace" };
+        // Connected to pipes, chimneys or the wall. Pictures are not furniture, and the game itself drops one in
+        // FarmHouseA to a fixed height on every load.
+        private static readonly string[] Fixed = { "PictureFrame", "Stove", "Sink", "Bath", "Toilet", "Shower", "Fireplace", "Radiator", "Furnace" };
 
         private readonly MelonLogger.Instance log;
         private System.Random random;
@@ -53,6 +54,8 @@ namespace ChaosLoot
             int seed = Environment.TickCount;
             random = new System.Random(seed);
             var watch = System.Diagnostics.Stopwatch.StartNew();
+            // The game hides furniture in rooms the player does not see; without this it would be skipped.
+            if (BoxSectorManager.s_Instance != null) BoxSectorManager.s_Instance.ForceAllActive();
             List<Vector3> starts = WalkMap.FindStarts();
             Pieces = FindPieces();
             AttachGear(Pieces);
@@ -63,11 +66,13 @@ namespace ChaosLoot
             for (int attempt = 1; attempt <= Tries && Pieces.Count > 0 && Paths.Count > 0; attempt++)
             {
                 TakeOut();
+                Paths.Clear();
                 int noRoom = 0;
                 foreach (Piece piece in Pieces.OrderByDescending(p => p.Box.size.x * p.Box.size.y * p.Box.size.z))
                     if (!TryPlace(piece)) noRoom++;
                 if (noRoom == 0)
                 {
+                    TellGame();
                     log.Msg($"  done in {watch.ElapsedMilliseconds} ms, attempt {attempt}");
                     return $"new layout, {Pieces.Count} pieces of furniture";
                 }
@@ -75,8 +80,15 @@ namespace ChaosLoot
             }
 
             foreach (Piece piece in Pieces) PutBack(piece, Vector3.zero);
-            Physics.SyncTransforms();
+            TellGame();
             return "no good layout found, nothing changed";
+        }
+
+        /// Removes the furniture from the rooms it was assigned to, so that it is never hidden (see AlwaysVisible).
+        private static void TellGame()
+        {
+            Physics.SyncTransforms();
+            DecorationItem.ReassignBoxSectors();
         }
 
         private void TakeOut()
@@ -192,7 +204,7 @@ namespace ChaosLoot
                 }
                 if (!Fits(piece, point, Quaternion.Euler(0f, yaw, 0f), player)) continue;
                 MoveTo(piece, point, yaw);
-                if (Paths.FindProblem() == null) return true;
+                if (Paths.TryBlock(point, piece.Box.extents.magnitude + 1.5f)) return true;
                 PutBack(piece, Aside);
                 Physics.SyncTransforms();
                 if (++pathChecks == PathChecksPerPiece) return false;

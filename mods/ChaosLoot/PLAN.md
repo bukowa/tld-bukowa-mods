@@ -182,8 +182,9 @@ tldmods.net and on GitHub we found no mod or framework that does this. We write 
 - Stories also change the furniture: some pieces are missing, some are tipped over. Chances in the `.ini`.
 - **Goal (user): the house should be unrecognisable**, without breaking the game. Method: keep walls, stairs
   and windows, furnish the rest from scratch. An experiment in 4 houses worked (`docs/RE-NOTES.md`).
-- To solve: doors and passages must stay free (otherwise roll again), stoves, sinks and baths stay in
-  place, matching pieces stay together (chairs at a table), tall furniture not in front of windows.
+- Works: on the first visit a building changes by itself, in the saves listed in `ChaosLoot.ini`; exits and
+  passages stay free; stoves, sinks and baths stay in place; "Destroy (free)" as a way out.
+- To solve: matching pieces stay together (chairs at a table), tall furniture not in front of windows.
 
 ### K. Less searching (the user's complaint: searching small containers is boring)
 - Proposal: drawers, desks, dressers, night tables and kitchen cabinets are emptied into the room;

@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace ChaosLoot
 {
-    /// Prototype: nothing happens on its own, everything waits for a hotkey.
+    /// Buildings change by themselves only in the saves listed in ChaosLoot.ini; the rest waits for a hotkey.
     public sealed class Main : MelonMod
     {
         // Given by test-game.bat. The game has no option for a real window and applies its own setting while loading.
@@ -23,6 +23,7 @@ namespace ChaosLoot
         internal Scatterer Scatterer { get; private set; }
         internal Furnisher Furnisher { get; private set; }
         internal HouseTeleport Teleport { get; private set; }
+        internal FirstVisit FirstVisit { get; private set; }
 
         public override void OnInitializeMelon()
         {
@@ -30,6 +31,7 @@ namespace ChaosLoot
             Scatterer = new Scatterer(config, LoggerInstance);
             Furnisher = new Furnisher(LoggerInstance);
             Teleport = new HouseTeleport(LoggerInstance);
+            FirstVisit = new FirstVisit(config, Furnisher, Scatterer, LoggerInstance);
             LoggerInstance.Msg($"Loaded. {config.FurnishKey} = refurnish the house, {config.HouseKey} = go to a house, {config.ScatterKey} = scatter items, {config.UndoKey} = undo");
         }
 
@@ -40,6 +42,7 @@ namespace ChaosLoot
                 if (ForceWindow && Screen.fullScreenMode != FullScreenMode.Windowed)
                     Screen.SetResolution(1280, 720, FullScreenMode.Windowed);
 
+                if (!Teleport.IsBusy) FirstVisit.Update();
                 string message = Teleport.IsBusy ? Teleport.Update() : HandleKeys();
                 if (message == null) return;
                 LoggerInstance.Msg(message);

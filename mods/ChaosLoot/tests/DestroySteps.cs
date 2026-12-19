@@ -11,7 +11,6 @@ namespace ChaosLoot.Tests
         private readonly TestContext context;
         private readonly List<DecorationItem> onTop = new();
         private DecorationItem item;
-        private string guid;
         private float hours;
 
         public DestroySteps(TestContext context) => this.context = context;
@@ -37,7 +36,7 @@ namespace ChaosLoot.Tests
                 .OrderByDescending(i => i.DecorationChildren.Count).FirstOrDefault();
             if (item == null) throw new InvalidOperationException("no suitable furniture");
             foreach (DecorationItem child in item.DecorationChildren) onTop.Add(child);
-            guid = item.GetComponent<Placeable>().m_Guid;
+            context.State["destroyed"] = item.GetComponent<Placeable>().m_Guid;
             context.Note($"{item.name} with {onTop.Count} things on it");
 
             item.InitializeInteraction();
@@ -88,7 +87,7 @@ namespace ChaosLoot.Tests
         public void StillGone()
         {
             foreach (Placeable placeable in UnityEngine.Object.FindObjectsOfType<Placeable>())
-                Check.That(placeable.m_Guid != guid, $"{placeable.name} is back");
+                Check.That(placeable.m_Guid != context.State["destroyed"], $"{placeable.name} is back");
         }
     }
 }

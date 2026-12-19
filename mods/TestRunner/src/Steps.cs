@@ -34,6 +34,8 @@ namespace TestRunner
     {
         public string OutputDirectory { get; init; }
         public Action<string> Note { get; init; }
+        /// Survives "I save and restart the game", unlike the step objects.
+        public Dictionary<string, string> State { get; init; }
     }
 
     internal sealed class StepLibrary

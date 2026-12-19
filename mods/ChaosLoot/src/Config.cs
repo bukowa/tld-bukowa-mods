@@ -15,10 +15,17 @@ namespace ChaosLoot
         public float MoveChance = 100f;
         public float FurnitureChance = 75f;
         public int Attempts = 80;
+        private string automaticSaves = "";
 
         private const string Template =
 @"; ChaosLoot (prototype)
 ; Changes take effect after restarting the game.
+
+[Automatic]
+; In which saves a building changes by itself when you enter it for the first time: new furniture layout,
+; scattered items. Names separated by commas, e.g. sandbox23, or * for all. Empty: never.
+; Buildings already visited in a save are left alone.
+Saves =
 
 [Keys]
 ScatterKey = F9
@@ -61,10 +68,16 @@ Attempts = 80
             return config;
         }
 
+        public bool IsAutomatic(string save) => automaticSaves.Split(',').Select(s => s.Trim())
+            .Any(s => s == "*" || s.Length > 0 && s.Equals(save, StringComparison.OrdinalIgnoreCase));
+
         private bool Apply(string key, string value)
         {
             switch (key.ToLowerInvariant())
             {
+                case "saves":
+                    automaticSaves = value;
+                    return true;
                 case "scatterkey": return Enum.TryParse(value, true, out ScatterKey);
                 case "undokey": return Enum.TryParse(value, true, out UndoKey);
                 case "furnishkey": return Enum.TryParse(value, true, out FurnishKey);

@@ -71,26 +71,28 @@ try {
 
     Write-Host "Starting the game in $Slot..."
     $arguments = "-savefile=$Slot `"-modtests=$output`" -screen-fullscreen 0 -screen-width 1280 -screen-height 720"
-    if ($Show) { Start-Process "$game\tld.exe" -ArgumentList $arguments -WorkingDirectory $game }
-    else {
-        Add-Type -Path (Join-Path $PSScriptRoot 'HiddenDesktop.cs')
-        [void][HiddenDesktop]::Start("$game\tld.exe", $arguments, $game)
-    }
-    Start-Sleep 20
-    $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
+    if (-not $Show) { Add-Type -Path (Join-Path $PSScriptRoot 'HiddenDesktop.cs') }
     $report = "$output\report.txt"
-    while (Get-Process tld -ErrorAction SilentlyContinue) {
-        $finished = (Test-Path $report) -and (Select-String -Path $report -Pattern '^RESULT ' -Quiet)
-        if ($finished) { Wait-Process tld -Timeout 60 -ErrorAction SilentlyContinue }
-        if ($finished -or (Get-Date) -gt $deadline) {
-            # No other copy was running when we started, so this one is ours.
-            Get-Process tld -ErrorAction SilentlyContinue | Stop-Process -Force
-            break
+    $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
+    do {
+        # A scenario may ask for a restart; the next run takes the file away and goes on from there.
+        if (Test-Path "$output\restart.json") { Write-Host 'Starting the game again...' }
+        if ($Show) { Start-Process "$game\tld.exe" -ArgumentList $arguments -WorkingDirectory $game }
+        else { [void][HiddenDesktop]::Start("$game\tld.exe", $arguments, $game) }
+        Start-Sleep 20
+        while (Get-Process tld -ErrorAction SilentlyContinue) {
+            $finished = (Test-Path $report) -and (Select-String -Path $report -Pattern '^RESULT ' -Quiet)
+            if ($finished) { Wait-Process tld -Timeout 60 -ErrorAction SilentlyContinue }
+            if ($finished -or (Get-Date) -gt $deadline) {
+                # No other copy was running when we started, so this one is ours.
+                Get-Process tld -ErrorAction SilentlyContinue | Stop-Process -Force
+                break
+            }
+            Start-Sleep 2
         }
-        Start-Sleep 2
-    }
-    Start-Sleep 3
-    Copy-Item "$game\MelonLoader\Latest.log" $output
+        Start-Sleep 3
+        Get-Content "$game\MelonLoader\Latest.log" | Add-Content "$output\Latest.log"
+    } while ((Test-Path "$output\restart.json") -and -not $finished -and (Get-Date) -lt $deadline)
     if (-not (Test-Path $report)) { throw "The tests did not start. See $output\Latest.log" }
     Get-Content $report
     $result = Select-String -Path $report -Pattern '^RESULT passed (\d+), failed (\d+)'

@@ -11,3 +11,6 @@ Feature: Free destroying
     And I go to "CampOffice"
     And I go to "FarmHouseA"
     Then the destroyed furniture is still gone
+    When I save and restart the game
+    And I go to "FarmHouseA"
+    Then the destroyed furniture is still gone
