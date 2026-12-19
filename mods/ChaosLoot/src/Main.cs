@@ -7,6 +7,7 @@ using UnityEngine;
 [assembly: AssemblyVersion("0.1.0")]
 [assembly: AssemblyFileVersion("0.1.0")]
 [assembly: MelonInfo(typeof(ChaosLoot.Main), "ChaosLoot", "0.1.0", "buk", null)]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("ChaosLoot.Tests")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 
 namespace ChaosLoot
@@ -15,14 +16,15 @@ namespace ChaosLoot
     public sealed class Main : MelonMod
     {
         private Config config;
-        private Scatterer scatterer;
-        private HouseTeleport teleport;
+
+        internal Scatterer Scatterer { get; private set; }
+        internal HouseTeleport Teleport { get; private set; }
 
         public override void OnInitializeMelon()
         {
             config = Config.Load(LoggerInstance);
-            scatterer = new Scatterer(config, LoggerInstance);
-            teleport = new HouseTeleport(LoggerInstance);
+            Scatterer = new Scatterer(config, LoggerInstance);
+            Teleport = new HouseTeleport(LoggerInstance);
             LoggerInstance.Msg($"Loaded. {config.HouseKey} = go to a house, {config.ScatterKey} = scatter items, {config.UndoKey} = undo");
         }
 
@@ -30,7 +32,7 @@ namespace ChaosLoot
         {
             try
             {
-                string message = teleport.IsBusy ? teleport.Update() : HandleKeys();
+                string message = Teleport.IsBusy ? Teleport.Update() : HandleKeys();
                 if (message == null) return;
                 LoggerInstance.Msg(message);
                 HUDMessage.AddMessage("ChaosLoot: " + message, 5f, true, true);
@@ -44,9 +46,9 @@ namespace ChaosLoot
         private string HandleKeys()
         {
             Func<string> action =
-                Input.GetKeyDown(config.HouseKey) ? teleport.Go
-                : Input.GetKeyDown(config.ScatterKey) ? scatterer.Scatter
-                : Input.GetKeyDown(config.UndoKey) ? scatterer.Undo
+                Input.GetKeyDown(config.HouseKey) ? Teleport.Go
+                : Input.GetKeyDown(config.ScatterKey) ? Scatterer.Scatter
+                : Input.GetKeyDown(config.UndoKey) ? Scatterer.Undo
                 : null;
             if (action == null || GameManager.IsMainMenuActive() || GameManager.GetPlayerTransform() == null) return null;
             return action();

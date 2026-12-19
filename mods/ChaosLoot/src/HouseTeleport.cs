@@ -23,16 +23,21 @@ namespace ChaosLoot
 
         public HouseTeleport(MelonLogger.Instance log) => this.log = log;
 
+        public bool CanGo => !IsBusy && !GameManager.m_BlockSceneTransition
+            && GameManager.AllowedToSave(SaveState.InMemory);
+
         /// Inside a listed house: go to the next one. Anywhere else: go (back) to the current one.
         public string Go()
         {
-            if (GameManager.m_BlockSceneTransition || !GameManager.AllowedToSave(SaveState.InMemory))
-                return "not possible right now, try again in a moment";
+            if (!CanGo) return "not possible right now, try again in a moment";
 
             int here = Array.IndexOf(Houses, GameManager.m_ActiveScene);
             if (here >= 0) index = (here + 1) % Houses.Length;
-            string house = Houses[index];
+            return GoTo(Houses[index]);
+        }
 
+        public string GoTo(string house)
+        {
             // The same fields LoadScene.PerformSceneLoad sets for a door to a unique interior.
             SceneTransitionData data = GameManager.m_SceneTransitionData;
             data.m_SpawnPointName = null;

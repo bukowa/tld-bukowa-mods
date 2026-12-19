@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- *.feature files describe the behaviour, *.cs files implement their steps. Run with run-tests.bat. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ChaosLoot.csproj" Private="false" />
+    <ProjectReference Include="..\..\TestRunner\TestRunner.csproj" Private="false" />
+  </ItemGroup>
+</Project>

@@ -5,10 +5,11 @@ MelonLoader mods for TLD 2.61, together with the tools used to read the game's c
 | Folder | Contents |
 |---|---|
 | `mods/ChaosLoot` | randomizer that makes every run different (prototype, plan in `PLAN.md`) |
+| `mods/TestRunner` | runs the mods' feature tests inside the game |
 | `docs/RE-NOTES.md` | findings from the game's code, shared by all mods |
 | `tools/re` | game analysis: Cpp2IL → Ghidra → SQLite database with pseudocode |
-| `tools/game` | save backup and quick game launch |
-| `_re` | analysis output; created locally, not part of the repository |
+| `tools/game` | save backup, quick game launch, tests |
+| `_re`, `_tests` | analysis output and test reports; created locally, not part of the repository |
 
 ## Setting up a new machine (Windows x64)
 
@@ -34,7 +35,22 @@ test-game.bat sandbox22                                 & rem start the game dir
 
 `setup.bat -TestSave sandbox22` remembers the save `test-game.bat` uses when no name is given.
 
-Game analysis (after `setup.bat -Re` and after every game update):
+## Testing in the game
+
+```bat
+run-tests.bat                    & rem tests of ChaosLoot; Steam must be running, the game must be closed
+run-tests.bat ChaosLoot -Show    & rem same, with the game visible in a window
+```
+
+Needs a test save (`setup.bat -TestSave`). The game runs on a hidden desktop, so you can keep using the
+computer. The report, pictures and log go to `_tests/<date>`. Saves and game settings are restored at the end.
+
+Each mod keeps its tests in `mods/<Mod>/tests`: `*.feature` files say what should happen in plain
+sentences, and methods marked `[Step("...")]` in `*.cs` files do it (example: `mods/ChaosLoot/tests`).
+
+## Game analysis
+
+After `setup.bat -Re` and after every game update:
 
 ```powershell
 tools\re\build-all.ps1      # everything: map, C# signatures, Ghidra, database
@@ -47,4 +63,5 @@ Queries and details: `tools/re/README.md`.
 1. Create `mods/ModName/ModName.csproj` containing `<Project Sdk="Microsoft.NET.Sdk" />`.
    Game references and deployment are shared (`mods/Directory.Build.props` and `.targets`).
 2. Add `.cs` files with the `MelonInfo` and `MelonGame` attributes (example: `mods/ChaosLoot/src/Main.cs`).
-3. Add the project to `TldMods.slnx`.
+3. Add `tests/ModName.Tests.csproj` modelled on ChaosLoot, and `InternalsVisibleTo("ModName.Tests")` to the mod.
+4. Add both projects to `TldMods.slnx`.

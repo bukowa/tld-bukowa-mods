@@ -12,7 +12,13 @@
     <Nullable>disable</Nullable>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <DebugType>none</DebugType>
+    <!-- each mod keeps its tests in a separate project in its tests folder -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)CompilerAttributes.cs" Visible="false" />
+  </ItemGroup>
 
   <ItemDefinitionGroup>
     <Reference>
@@ -32,5 +38,6 @@
     <Reference Include="$(Il2CppPath)\UnityEngine.PhysicsModule.dll" />
     <Reference Include="$(Il2CppPath)\UnityEngine.AIModule.dll" />
     <Reference Include="$(Il2CppPath)\UnityEngine.InputLegacyModule.dll" />
+    <Reference Include="$(Il2CppPath)\UnityEngine.ImageConversionModule.dll" />
   </ItemGroup>
 </Project>

@@ -28,7 +28,7 @@ HouseKey = F8
 [Scatter]
 ; Chance, in percent, that an item changes its place.
 MoveChance = 100
-; How often a place on furniture is tried before the floor, in percent.
+; How often a place on furniture is tried before the floor, in percent. Every piece is equally likely.
 FurnitureChance = 75
 ; How many random places to try for one item before leaving it where it was.
 Attempts = 80

@@ -49,7 +49,28 @@ namespace ChaosLoot
             return found;
         }
 
-        private static bool PersonFits(Vector3 floor)
+        /// A place to stand from which nothing blocks the view, standing or crouching.
+        public static bool TryFindView(Vector3 target, out Vector3 eye)
+        {
+            eye = default;
+            foreach (float distance in new[] { 0.9f, 0.6f, 1.3f })
+                for (int i = 0; i < 12; i++)
+                {
+                    float angle = i * Mathf.PI / 6f;
+                    Vector3 beside = target + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
+                    if (!Cast(beside, Vector3.down, 2.5f, out RaycastHit floor)) continue;
+                    if (!PersonFits(floor.point)) continue;
+                    foreach (float height in new[] { 1.6f, 0.9f })
+                    {
+                        eye = floor.point + Vector3.up * height;
+                        Vector3 line = target - eye;
+                        if (!Cast(eye, line.normalized, line.magnitude - 0.05f, out _)) return true;
+                    }
+                }
+            return false;
+        }
+
+        public static bool PersonFits(Vector3 floor)
         {
             Vector3 bottom = floor + Vector3.up * (BodyRadius + StepOver);
             Vector3 top = floor + Vector3.up * (BodyHeight - BodyRadius);

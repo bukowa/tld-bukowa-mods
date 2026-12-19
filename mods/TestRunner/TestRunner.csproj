@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs the feature tests of the other mods inside the game. Only installed while tests run. -->
+</Project>

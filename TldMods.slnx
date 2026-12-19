@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="mods/ChaosLoot/ChaosLoot.csproj" />
+  <Project Path="mods/ChaosLoot/tests/ChaosLoot.Tests.csproj" />
+  <Project Path="mods/TestRunner/TestRunner.csproj" />
 </Solution>

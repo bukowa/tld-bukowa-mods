@@ -149,14 +149,35 @@ so the player's reach is checked with our own raycasts (`mods/ChaosLoot/src/Spac
 
 - 1340 of 1378 moved (97%), about 0.1 s per scatter. 58% on furniture, 42% on the floor.
 - Everything stayed within the bounds in which the original items stood.
-- Problem: counters take 84% of the furniture spots, mostly the lower shelf (0.4 m). The choice needs
-  balancing.
+- Problem: counters take 84% of the furniture spots, mostly the lower shelf (0.4 m). Counters are
+  built from many separate segments. Solved by `FurnitureMap.cs`: in the tests no piece
+  gets more than 10% of the items on furniture.
 - The upper floor empties only when F9 is pressed repeatedly (12 items after the first press, 0 after
   a dozen), because each scatter starts from already moved places. After the first press it is as in
   the original. The finished mod scatters once, so this is an artefact of the test, not a bug.
 - Mostly large things do not fit: PaperStack, BedRoll.
 - The log does not show how it looks, whether items can be picked up, or whether they stay after
   coming back: the player has to judge that.
+
+### Facts found by the feature tests (2026-12-19)
+
+- Invisible colliders of gear items are often bigger than the visible model (easier to click), so use the
+  renderer bounds to judge whether something is stuck.
+- The game pauses when its window loses focus (`GameManager.m_PausedWhenFocusLost`).
+- The game runs normally on a separate, hidden Windows desktop (`tools/game/HiddenDesktop.cs`).
+
+### Changing the furniture (experiment in 4 houses, 2026-12-19)
+
+- Furniture objects (`OBJ_*`, `CONTAINER_*`, `INTERACTIVE_*`) per house: 120-470, of which 6-24 have a
+  `Container` and 61-331 a `BreakDown`. None is static-batched: each can be hidden, moved and rotated.
+- Things standing on removed furniture stay in the air: whatever stands on a piece must go with it or fall.
+- Lamps and wall decorations must not be tipped over like chairs.
+- Not checked: whether the game saves such changes. If not, repeat them from the seed on every load.
+
+## Containers: search time
+
+- `ContainerInteraction.PerformHold` sets `HoldTime` from two values of the container panel (not searched
+  yet / already searched), so a Postfix should be able to shorten it per container. Not tried in game.
 
 ## Saves
 
@@ -178,5 +199,3 @@ so the player's reach is checked with our own raycasts (`mods/ChaosLoot/src/Spac
 - `PopulateWithScriptedGear` and the `GameModeFilter` filter.
 - `RandomTableData<T>.DrawRandomPrefab(s)`: weights and filtering.
 - How to detect the "first visit to a scene" (see `OnLoadSceneData` in TrespasserMod).
-- Random surfaces in game: can the player reach everything, do items clip into furniture, do they
-  stay in place after leaving and coming back.

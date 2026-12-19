@@ -114,9 +114,11 @@ tldmods.net and on GitHub we found no mod or framework that does this. We write 
   player's reach. If no place is found, the item stays where it was.
 - The percentage of moved items is set in the `.ini`. Keys and story items stay in place.
 - Range: the same scene to begin with (proposal, not confirmed yet).
-- **Works in game** (prototype). The save should keep the new position according to the code; this is
-  still to be confirmed in game.
-- Next step: balance the choice of furniture, because counters take most of the spots.
+- **Works in game** (prototype). Items keep their new places after leaving the house and coming back
+  (tested); saving to disk, quitting and loading again is not covered by a test yet.
+- Choice of furniture (2026-12-19, tested in 4 houses): the room is surveyed first, then each item
+  picks a piece of furniture, a shelf and a point, all equally likely. Touching segments of the same
+  kind (a kitchen counter) are one piece; things lying on furniture count as that furniture.
 - Open question: shuffle within a scene or across a whole region (interiors and the outdoors)?
 - Findings and risks: `docs/RE-NOTES.md`, section "Item positions".
 
@@ -172,6 +174,16 @@ tldmods.net and on GitHub we found no mod or framework that does this. We write 
   **ammunition** (as separate finds) may appear, with a **very, very small** chance. Fractions of a
   percent by default; the user sets exact values and limits in the `.ini`.
 - The seed decides whether such a thing exists in a given run.
+
+### J. House stories (idea, 2026-12-19, liked by the user)
+- On the first visit a building rolls what happened to it: looted, untouched, someone's hideout (empty,
+  with one hidden stash), warehouse (far too much of one thing), themed (hunter, doctor, mechanic),
+  wrecked, total mess. Rolling every item separately makes all houses average; a story makes them differ.
+- Stories also change the furniture: some pieces are missing, some are tipped over. Chances in the `.ini`.
+
+### K. Less searching (the user's complaint: searching small containers is boring)
+- Proposal: drawers, desks, dressers, night tables and kitchen cabinets are emptied into the room;
+  safes, crates, lockers, fridges, first aid kits, luggage and corpses stay and become more varied.
 
 ---
 
