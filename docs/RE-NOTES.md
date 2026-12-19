@@ -172,7 +172,15 @@ so the player's reach is checked with our own raycasts (`mods/ChaosLoot/src/Spac
   `Container` and 61-331 a `BreakDown`. None is static-batched: each can be hidden, moved and rotated.
 - Things standing on removed furniture stay in the air: whatever stands on a piece must go with it or fall.
 - Lamps and wall decorations must not be tipped over like chairs.
-- Not checked: whether the game saves such changes. If not, repeat them from the seed on every load.
+- **The game saves the new layout itself.** Movable furniture is a `DecorationItem` with a `Placeable`
+  (guid, position, rotation, scale, active), kept by `TLD.Placement.PlaceableManager`
+  (`SerializeScenePlacements`). Plain transform changes and `SetActive(false)` are enough: after leaving
+  and coming back 159 of 162 pieces were exactly as left, 2 elsewhere, 1 wrongly shown or hidden (not
+  explained yet). Saving to disk and loading again was not tested.
+- `DecorationItem.DecorationParent/DecorationChildren` say what stands on what.
+- Refurnishing a house (take out, then place biggest first, the same side to a new wall): 27-48 pieces per
+  house, 158 of 162 found room, under 0.1 s. Walkable floor spots dropped by 2-12%; whether every door and
+  room stays reachable was not tested.
 
 ## Containers: search time
 
@@ -192,7 +200,12 @@ so the player's reach is checked with our own raycasts (`mods/ChaosLoot/src/Spac
 - `tld.exe -savefile=sandboxN`: no disclaimers, movie or menu, loads the slot directly
   (`EmptyScene.Start/Update` → `LoadPendingSave`). If the slot does not exist: the normal menu.
 - `tld.exe -skipintro`: no disclaimers or movie, then the menu (`Panel_Boot.Enable`).
-- Found in the code. Shortcut: `test-game.bat` (default save: `setup.bat -TestSave sandboxN`).
+- **`-savefile` destroys the profile.** The save is restored before `profile_survival.<changelist>` has been
+  loaded; restoring feats calls `SaveProfile`, which writes a nearly empty profile over the real one
+  (achievements, statistics, run history, unlocked regions). Steam Cloud then uploads it. Use the option
+  only through `run-tests.bat` and `test-game.bat`, which put the files back when the game closes.
+- `-screen-width/-height` are written into the saved settings (`ApplyCommandLineParameters`):
+  `%LOCALAPPDATA%\Hinterland\TheLongDarkNoSync\Survival\settings_survival.<changelist>`.
 
 ## To check next
 

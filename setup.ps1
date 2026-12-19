@@ -1,7 +1,7 @@
 # Prepares the repository on this machine. Safe to run repeatedly.
 #   .\setup.ps1                     build the mods
 #   .\setup.ps1 -Re                 also the game analysis tools (downloads Java and Ghidra, about 800 MB)
-#   .\setup.ps1 -TestSave sandbox22  the save test-game.bat starts in
+#   .\setup.ps1 -TestSave sandbox22  the save the test scripts use
 #   .\setup.ps1 -GameDir D:\...     if the game is not found automatically
 param([string]$GameDir, [string]$TestSave, [switch]$Re)
 $ErrorActionPreference = 'Stop'

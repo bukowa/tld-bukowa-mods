@@ -9,8 +9,10 @@ param([string]$Mod = 'ChaosLoot', [string]$Feature = '*', [string]$Slot, [int]$T
 $ErrorActionPreference = 'Stop'
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).ProviderPath
-$data = "$env:LOCALAPPDATA\Hinterland\TheLongDark"
-$saves = "$data\Survival"
+# Both folders matter: TheLongDark (saves, profile) and TheLongDarkNoSync (settings). The -savefile option
+# makes the game overwrite the profile, so everything here has to be put back.
+$data = "$env:LOCALAPPDATA\Hinterland"
+$saves = "$data\TheLongDark\Survival"
 $registry = 'HKCU:\Software\Hinterland\TheLongDark'
 $display = @{}
 $installed = $false

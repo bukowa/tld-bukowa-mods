@@ -15,23 +15,31 @@ namespace ChaosLoot
     /// Prototype: nothing happens on its own, everything waits for a hotkey.
     public sealed class Main : MelonMod
     {
+        // Given by test-game.bat. The game has no option for a real window and applies its own setting while loading.
+        private static readonly bool ForceWindow = Environment.GetCommandLineArgs().Contains("-chaosloot-window");
+
         private Config config;
 
         internal Scatterer Scatterer { get; private set; }
+        internal Furnisher Furnisher { get; private set; }
         internal HouseTeleport Teleport { get; private set; }
 
         public override void OnInitializeMelon()
         {
             config = Config.Load(LoggerInstance);
             Scatterer = new Scatterer(config, LoggerInstance);
+            Furnisher = new Furnisher(LoggerInstance);
             Teleport = new HouseTeleport(LoggerInstance);
-            LoggerInstance.Msg($"Loaded. {config.HouseKey} = go to a house, {config.ScatterKey} = scatter items, {config.UndoKey} = undo");
+            LoggerInstance.Msg($"Loaded. {config.FurnishKey} = refurnish the house, {config.HouseKey} = go to a house, {config.ScatterKey} = scatter items, {config.UndoKey} = undo");
         }
 
         public override void OnUpdate()
         {
             try
             {
+                if (ForceWindow && Screen.fullScreenMode != FullScreenMode.Windowed)
+                    Screen.SetResolution(1280, 720, FullScreenMode.Windowed);
+
                 string message = Teleport.IsBusy ? Teleport.Update() : HandleKeys();
                 if (message == null) return;
                 LoggerInstance.Msg(message);
@@ -47,6 +55,7 @@ namespace ChaosLoot
         {
             Func<string> action =
                 Input.GetKeyDown(config.HouseKey) ? Teleport.Go
+                : Input.GetKeyDown(config.FurnishKey) ? Furnisher.Furnish
                 : Input.GetKeyDown(config.ScatterKey) ? Scatterer.Scatter
                 : Input.GetKeyDown(config.UndoKey) ? Scatterer.Undo
                 : null;

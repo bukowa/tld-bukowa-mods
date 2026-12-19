@@ -30,10 +30,10 @@ If the game is not found: `setup.bat -GameDir "D:\...\TheLongDark"`.
 ```bat
 dotnet build mods\ChaosLoot -c Release -p:Deploy=true   & rem build and copy to Mods (game must be closed)
 backup-save.bat                                         & rem copy the saves to %USERPROFILE%\TLD-backup
-test-game.bat sandbox22                                 & rem start the game directly in this save
+test-game.bat                                           & rem start the test save in a window, without the menu
 ```
 
-`setup.bat -TestSave sandbox22` remembers the save `test-game.bat` uses when no name is given.
+`setup.bat -TestSave sandbox22` remembers the save `test-game.bat` and `run-tests.bat` use.
 
 ## Testing in the game
 

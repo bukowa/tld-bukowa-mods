@@ -11,6 +11,7 @@ namespace ChaosLoot
         public KeyCode ScatterKey = KeyCode.F9;
         public KeyCode UndoKey = KeyCode.F10;
         public KeyCode HouseKey = KeyCode.F8;
+        public KeyCode FurnishKey = KeyCode.F7;
         public float MoveChance = 100f;
         public float FurnitureChance = 75f;
         public int Attempts = 80;
@@ -22,6 +23,8 @@ namespace ChaosLoot
 [Keys]
 ScatterKey = F9
 UndoKey = F10
+; Gives the house a new furniture layout. It is saved with the game and cannot be undone.
+FurnishKey = F7
 ; Testing only: goes to the next house.
 HouseKey = F8
 
@@ -64,6 +67,7 @@ Attempts = 80
             {
                 case "scatterkey": return Enum.TryParse(value, true, out ScatterKey);
                 case "undokey": return Enum.TryParse(value, true, out UndoKey);
+                case "furnishkey": return Enum.TryParse(value, true, out FurnishKey);
                 case "housekey": return Enum.TryParse(value, true, out HouseKey);
                 case "movechance": return TryPercent(value, ref MoveChance);
                 case "furniturechance": return TryPercent(value, ref FurnitureChance);
