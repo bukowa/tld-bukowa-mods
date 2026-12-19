@@ -1,0 +1,36 @@
+<Project>
+  <!-- Settings shared by all mods. setup.ps1 writes the game path to local.props. -->
+  <Import Project="$(MSBuildThisFileDirectory)..\local.props" Condition="Exists('$(MSBuildThisFileDirectory)..\local.props')" />
+
+  <PropertyGroup>
+    <MelonLoaderPath>$(TheLongDarkPath)\MelonLoader\net6</MelonLoaderPath>
+    <Il2CppPath>$(TheLongDarkPath)\MelonLoader\Il2CppAssemblies</Il2CppPath>
+    <TargetFramework>net6.0</TargetFramework>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemDefinitionGroup>
+    <Reference>
+      <Private>False</Private>
+    </Reference>
+  </ItemDefinitionGroup>
+
+  <ItemGroup Condition="'$(TheLongDarkPath)' != ''">
+    <Reference Include="$(MelonLoaderPath)\MelonLoader.dll" />
+    <Reference Include="$(MelonLoaderPath)\0Harmony.dll" />
+    <Reference Include="$(MelonLoaderPath)\Il2CppInterop.Runtime.dll" />
+    <Reference Include="$(MelonLoaderPath)\Il2CppInterop.Common.dll" />
+    <Reference Include="$(Il2CppPath)\Il2Cppmscorlib.dll" />
+    <Reference Include="$(Il2CppPath)\Assembly-CSharp.dll" />
+    <Reference Include="$(Il2CppPath)\Il2CppTLD.*.dll" />
+    <Reference Include="$(Il2CppPath)\UnityEngine.CoreModule.dll" />
+    <Reference Include="$(Il2CppPath)\UnityEngine.PhysicsModule.dll" />
+    <Reference Include="$(Il2CppPath)\UnityEngine.AIModule.dll" />
+    <Reference Include="$(Il2CppPath)\UnityEngine.InputLegacyModule.dll" />
+  </ItemGroup>
+</Project>

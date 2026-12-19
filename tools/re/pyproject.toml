@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tldre"
+version = "0.1.0"
+description = "Reverse-engineering pipeline for The Long Dark (IL2CPP): Cpp2IL map -> Ghidra -> SQLite"
+requires-python = ">=3.12"
+dependencies = [
+    "pyghidra>=3.2.0",
+]
+
+[project.scripts]
+tldre = "tldre.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.3.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tldre"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

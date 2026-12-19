@@ -1,0 +1,11 @@
+<Project>
+  <Target Name="CheckGamePath" BeforeTargets="ResolveAssemblyReferences;CoreCompile">
+    <Error Condition="!Exists('$(Il2CppPath)\Assembly-CSharp.dll')"
+           Text="The game folder is unknown or MelonLoader has not been run yet. Run setup.ps1 in the repository root." />
+  </Target>
+
+  <!-- dotnet build -c Release -p:Deploy=true -->
+  <Target Name="CopyToMods" AfterTargets="Build" Condition="'$(Deploy)' == 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(TheLongDarkPath)\Mods" Retries="0" />
+  </Target>
+</Project>

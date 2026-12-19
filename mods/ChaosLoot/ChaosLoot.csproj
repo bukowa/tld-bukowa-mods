@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Game references and deployment to Mods are shared: mods/Directory.Build.props and .targets -->
+</Project>
